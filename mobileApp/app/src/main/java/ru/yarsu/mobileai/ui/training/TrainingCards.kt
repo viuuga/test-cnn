@@ -48,6 +48,7 @@ import ru.yarsu.mobileai.ml.PersonalTrainingMode
 import ru.yarsu.mobileai.ui.theme.AccentEmerald
 import ru.yarsu.mobileai.ui.theme.MonoMediumStyle
 import ru.yarsu.mobileai.ui.theme.MonoSmallStyle
+import ru.yarsu.mobileai.ui.tr
 import ru.yarsu.mobileai.vm.TrainingUiState
 import java.util.Locale
 
@@ -271,12 +272,12 @@ internal fun EpochsSelector(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "Количество эпох (1–$maxEpochs)",
+                text = tr("Количество эпох (1–$maxEpochs)", "Epochs (1–$maxEpochs)"),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                text = "$epochs эп.",
+                text = tr("$epochs эп.", "$epochs ep."),
                 style = MonoMediumStyle,
                 color = MaterialTheme.colorScheme.secondary,
             )

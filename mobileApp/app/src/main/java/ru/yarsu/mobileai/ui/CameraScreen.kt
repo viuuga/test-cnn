@@ -45,6 +45,7 @@ import ru.yarsu.mobileai.vm.ClassifierViewModel
 fun CameraScreen(
     viewModel: ClassifierViewModel = viewModel(),
     isDarkTheme: Boolean = false,
+    showThemeToggle: Boolean = true,
     onToggleTheme: () -> Unit = {},
     onBack: () -> Unit = {},
 ) {
@@ -105,6 +106,7 @@ fun CameraScreen(
             state = state,
             live = live,
             isDarkTheme = isDarkTheme,
+            showThemeToggle = showThemeToggle,
             onBack = onBack,
             onToggleTheme = onToggleTheme,
             onOpenSettings = { showSettings = true },

@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.DrawerValue
@@ -63,14 +64,18 @@ import ru.yarsu.mobileai.vm.ClassifierViewModel
 import ru.yarsu.mobileai.vm.DatasetViewModel
 
 /** Разделы навигации приложения. */
-enum class AppDestination(val label: String, val icon: ImageVector? = null) {
-    MODELS("Модели", Icons.Filled.Memory),
-    DATASETS("Датасеты", Icons.Filled.PhotoLibrary),
-    TRAINING("Дообучение", Icons.Filled.Tune),
-    BENCHMARK("Бенчмарк", Icons.Filled.Speed),
-    INFO("Инфо", Icons.Filled.Info),
-    CAMERA("Камера", null),
+enum class AppDestination(val label: String, val labelEn: String, val icon: ImageVector? = null) {
+    MODELS("Модели", "Models", Icons.Filled.Memory),
+    DATASETS("Датасеты", "Datasets", Icons.Filled.PhotoLibrary),
+    TRAINING("Дообучение", "Training", Icons.Filled.Tune),
+    BENCHMARK("Бенчмарк", "Benchmark", Icons.Filled.Speed),
+    INFO("Инфо", "Info", Icons.Filled.Info),
+    SETTINGS("Настройки", "Settings", Icons.Filled.Settings),
+    CAMERA("Камера", "Camera", null),
     ;
+
+    @Composable
+    fun localizedLabel(): String = tr(label, labelEn)
 
     companion object {
         val drawerItems: List<AppDestination> = entries.filter { it.icon != null }
@@ -81,7 +86,10 @@ enum class AppDestination(val label: String, val icon: ImageVector? = null) {
 @Composable
 fun AppRoot(
     isDarkTheme: Boolean = false,
+    useSystemTheme: Boolean = true,
+    onToggleSystemTheme: (Boolean) -> Unit = {},
     onToggleTheme: () -> Unit = {},
+    onSelectLanguage: (AppLanguage) -> Unit = {},
 ) {
     var destination by rememberSaveable { mutableStateOf(AppDestination.MODELS) }
     var editingDatasetId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -118,9 +126,9 @@ fun AppRoot(
 
     val isCamera = destination == AppDestination.CAMERA
     val sectionLabel = if (destination == AppDestination.DATASETS && editingDatasetId != null) {
-        "Редактирование"
+        tr("Редактирование", "Editing")
     } else {
-        destination.label
+        destination.localizedLabel()
     }
 
     ModalNavigationDrawer(
@@ -146,6 +154,7 @@ fun AppRoot(
                     AppTopBar(
                         sectionLabel = sectionLabel,
                         isDarkTheme = isDarkTheme,
+                        showThemeToggle = !useSystemTheme,
                         onOpenMenu = { scope.launch { drawerState.open() } },
                         onToggleTheme = onToggleTheme,
                     )
@@ -212,9 +221,17 @@ fun AppRoot(
 
                     AppDestination.BENCHMARK -> BenchmarkScreen()
                     AppDestination.INFO -> InfoScreen()
+                    AppDestination.SETTINGS -> SettingsScreen(
+                        isDarkTheme = isDarkTheme,
+                        useSystemTheme = useSystemTheme,
+                        onToggleSystemTheme = onToggleSystemTheme,
+                        onToggleTheme = onToggleTheme,
+                        onSelectLanguage = onSelectLanguage,
+                    )
                     AppDestination.CAMERA -> CameraScreen(
                         viewModel = classifierViewModel,
                         isDarkTheme = isDarkTheme,
+                        showThemeToggle = !useSystemTheme,
                         onToggleTheme = onToggleTheme,
                         onBack = { destination = AppDestination.MODELS },
                     )
@@ -266,7 +283,7 @@ private fun AppDrawerContent(
                 )
             }
             IconButton(onClick = onClose) {
-                Icon(Icons.Filled.Close, contentDescription = "Закрыть меню")
+                Icon(Icons.Filled.Close, contentDescription = tr("Закрыть меню", "Close menu"))
             }
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -274,7 +291,7 @@ private fun AppDrawerContent(
         AppDestination.drawerItems.forEach { item ->
             NavigationDrawerItem(
                 icon = { item.icon?.let { Icon(it, contentDescription = null) } },
-                label = { Text(item.label, style = MaterialTheme.typography.labelLarge) },
+                label = { Text(item.localizedLabel(), style = MaterialTheme.typography.labelLarge) },
                 selected = current == item,
                 onClick = { onSelect(item) },
                 shape = RoundedCornerShape(12.dp),
@@ -294,6 +311,7 @@ private fun AppDrawerContent(
 private fun AppTopBar(
     sectionLabel: String,
     isDarkTheme: Boolean,
+    showThemeToggle: Boolean,
     onOpenMenu: () -> Unit,
     onToggleTheme: () -> Unit,
 ) {
@@ -328,15 +346,17 @@ private fun AppTopBar(
             },
             navigationIcon = {
                 IconButton(onClick = onOpenMenu) {
-                    Icon(Icons.Filled.Menu, contentDescription = "Открыть меню навигации")
+                    Icon(Icons.Filled.Menu, contentDescription = tr("Открыть меню навигации", "Open navigation menu"))
                 }
             },
             actions = {
-                IconButton(onClick = onToggleTheme) {
-                    Icon(
-                        imageVector = if (isDarkTheme) Icons.Filled.LightMode else Icons.Filled.DarkMode,
-                        contentDescription = "Переключить тему",
-                    )
+                if (showThemeToggle) {
+                    IconButton(onClick = onToggleTheme) {
+                        Icon(
+                            imageVector = if (isDarkTheme) Icons.Filled.LightMode else Icons.Filled.DarkMode,
+                            contentDescription = tr("Переключить тему", "Toggle theme"),
+                        )
+                    }
                 }
             },
         )

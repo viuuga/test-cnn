@@ -89,12 +89,15 @@ fun TrainingScreen(
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                text = "Дообучение на устройстве",
+                text = tr("Дообучение на устройстве", "On-device training"),
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
-                text = "Локальный Transfer Learning без отправки данных в облако",
+                text = tr(
+                    "Локальный Transfer Learning без отправки данных в облако",
+                    "Local Transfer Learning without sending data to the cloud",
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -103,12 +106,15 @@ fun TrainingScreen(
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             val dataset = state.selectedDataset
             TrainingSelectorCard(
-                title = "1. Датасет",
-                value = dataset?.name ?: "Не выбран",
+                title = tr("1. Датасет", "1. Dataset"),
+                value = dataset?.name ?: tr("Не выбран", "Not selected"),
                 subtitle = if (dataset != null) {
-                    "${dataset.exampleCount} фото · ${dataset.labelsRu.size} классов"
+                    tr(
+                        "${dataset.exampleCount} фото · ${dataset.labelsRu.size} классов",
+                        "${dataset.exampleCount} photos · ${dataset.labelsRu.size} classes",
+                    )
                 } else {
-                    "Нажмите, чтобы выбрать датасет"
+                    tr("Нажмите, чтобы выбрать датасет", "Tap to choose a dataset")
                 },
                 icon = Icons.Filled.PhotoLibrary,
                 isWarning = dataset == null || dataset.exampleCount == 0,
@@ -118,12 +124,18 @@ fun TrainingScreen(
 
             val personal = state.selectedPersonalModel
             TrainingSelectorCard(
-                title = "2. Модель",
+                title = tr("2. Модель", "2. Model"),
                 value = personal?.displayName ?: state.selectedModel.displayName,
                 subtitle = when {
-                    personal != null -> "Личная модель · ${personal.sourceModel.displayName}"
-                    isSelectedBaseDownloaded -> "Скачана на устройство"
-                    else -> "Не скачана — нажмите, чтобы скачать или выбрать другую"
+                    personal != null -> tr(
+                        "Личная модель · ${personal.sourceModel.displayName}",
+                        "Personal model · ${personal.sourceModel.displayName}",
+                    )
+                    isSelectedBaseDownloaded -> tr("Скачана на устройство", "Downloaded on device")
+                    else -> tr(
+                        "Не скачана — нажмите, чтобы скачать или выбрать другую",
+                        "Not downloaded — tap to download or choose another",
+                    )
                 },
                 icon = Icons.Filled.Memory,
                 isWarning = !isSelectedBaseDownloaded,
@@ -132,9 +144,9 @@ fun TrainingScreen(
             )
 
             TrainingSelectorCard(
-                title = "3. Режим создания модели",
+                title = tr("3. Режим создания модели", "3. Model creation mode"),
                 value = state.fineTuneMode.titleRu,
-                subtitle = "Нажмите, чтобы изменить режим",
+                subtitle = tr("Нажмите, чтобы изменить режим", "Tap to change mode"),
                 icon = Icons.Filled.Tune,
                 enabled = !state.training,
                 onClick = { showModePicker = true },
@@ -143,14 +155,14 @@ fun TrainingScreen(
 
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
-                text = "Имя новой модели",
+                text = tr("Имя новой модели", "New model name"),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             OutlinedTextField(
                 value = state.newModelName,
                 onValueChange = viewModel::setNewModelName,
-                placeholder = { Text("Например: Растения_офиса_v3") },
+                placeholder = { Text(tr("Например: Растения_офиса_v3", "e.g. Office_plants_v3")) },
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
@@ -192,7 +204,7 @@ fun TrainingScreen(
                 Spacer(Modifier.width(6.dp))
             }
             Text(
-                text = if (state.training) "Обучение…" else "Запустить обучение",
+                text = if (state.training) tr("Обучение…", "Training…") else tr("Запустить обучение", "Start training"),
                 style = MaterialTheme.typography.labelLarge,
             )
         }

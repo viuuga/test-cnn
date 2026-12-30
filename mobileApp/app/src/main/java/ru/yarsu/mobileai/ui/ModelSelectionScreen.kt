@@ -66,6 +66,7 @@ fun ModelSelectionScreen(
     onDeletePersonalModel: (PersonalModel) -> Unit,
 ) {
     val context = LocalContext.current
+    val language = LocalAppLanguage.current
     val scope = rememberCoroutineScope()
     val scrollState = rememberScrollState()
 
@@ -139,26 +140,39 @@ fun ModelSelectionScreen(
             selectedGroup == null -> {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        text = "Выберите семейство",
+                        text = tr("Выберите семейство", "Choose model family"),
                         style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        text = "Выберите семейство моделей, чтобы перейти к версиям и вариантам.",
+                        text = tr(
+                            "Выберите семейство моделей, чтобы перейти к версиям и вариантам.",
+                            "Select a model family to browse versions and variants.",
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
 
                 SectionHeader(
-                    title = "Семейства моделей",
-                    countText = formatRussianCount(ModelCatalog.architectureGroups.size, "семейство", "семейства", "семейств"),
+                    title = tr("Семейства моделей", "Model families"),
+                    countText = if (language == AppLanguage.EN) {
+                        "${ModelCatalog.architectureGroups.size} families"
+                    } else {
+                        formatRussianCount(ModelCatalog.architectureGroups.size, "семейство", "семейства", "семейств")
+                    },
                 )
 
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     ModelCatalog.architectureGroups.forEach { group ->
                         val modelsCount = group.allModels.size
-                        val badgeText = if (group.versions.size > 1) {
+                        val badgeText = if (language == AppLanguage.EN) {
+                            if (group.versions.size > 1) {
+                                "${group.versions.size} versions · $modelsCount"
+                            } else {
+                                "$modelsCount models"
+                            }
+                        } else if (group.versions.size > 1) {
                             "${formatRussianCount(group.versions.size, "версия", "версии", "версий")} · $modelsCount"
                         } else {
                             formatRussianCount(modelsCount, "модель", "модели", "моделей")
@@ -183,7 +197,7 @@ fun ModelSelectionScreen(
 
                 if (personalModels.isNotEmpty()) {
                     Spacer(Modifier.height(4.dp))
-                    SectionHeader(title = "Добавленные модели", countText = "${personalModels.size}")
+                    SectionHeader(title = tr("Добавленные модели", "Personal models"), countText = "${personalModels.size}")
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         personalModels.forEach { model ->
                             PersonalModelCard(
@@ -198,7 +212,7 @@ fun ModelSelectionScreen(
 
             selectedVersion == null -> {
                 BackNavigationRow(
-                    label = "Семейства моделей",
+                    label = tr("Семейства моделей", "Model families"),
                     onClick = { navigateBack() },
                 )
 
@@ -209,15 +223,19 @@ fun ModelSelectionScreen(
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        text = "Выберите версию семейства.",
+                        text = tr("Выберите версию семейства.", "Choose a family version."),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
 
                 SectionHeader(
-                    title = "Версии",
-                    countText = formatRussianCount(selectedGroup.versions.size, "версия", "версии", "версий"),
+                    title = tr("Версии", "Versions"),
+                    countText = if (language == AppLanguage.EN) {
+                        "${selectedGroup.versions.size} versions"
+                    } else {
+                        formatRussianCount(selectedGroup.versions.size, "версия", "версии", "версий")
+                    },
                 )
 
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -225,7 +243,11 @@ fun ModelSelectionScreen(
                         NavigationGroupCard(
                             title = version.displayName,
                             description = version.description,
-                            badgeText = formatRussianCount(version.models.size, "модель", "модели", "моделей"),
+                            badgeText = if (language == AppLanguage.EN) {
+                                "${version.models.size} models"
+                            } else {
+                                formatRussianCount(version.models.size, "модель", "модели", "моделей")
+                            },
                             anyInstalled = isAnyInstalled(version.models),
                             onClick = { selectedVersionId = version.id },
                         )
@@ -237,7 +259,7 @@ fun ModelSelectionScreen(
                 val backLabel = if (selectedGroup.versions.size > 1) {
                     selectedGroup.displayName
                 } else {
-                    "Семейства моделей"
+                    tr("Семейства моделей", "Model families")
                 }
                 BackNavigationRow(
                     label = backLabel,
@@ -251,15 +273,22 @@ fun ModelSelectionScreen(
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        text = "Нажмите на квантизацию, чтобы открыть или скачать. Зажмите скачанную — для удаления или переобучения.",
+                        text = tr(
+                            "Нажмите на квантизацию, чтобы открыть или скачать. Зажмите скачанную — для удаления или переобучения.",
+                            "Tap a quantization to open or download. Long-press a downloaded one to delete or retrain.",
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
 
                 SectionHeader(
-                    title = "Модели",
-                    countText = formatRussianCount(selectedVersion.models.size, "модель", "модели", "моделей"),
+                    title = tr("Модели", "Models"),
+                    countText = if (language == AppLanguage.EN) {
+                        "${selectedVersion.models.size} models"
+                    } else {
+                        formatRussianCount(selectedVersion.models.size, "модель", "модели", "моделей")
+                    },
                 )
 
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {

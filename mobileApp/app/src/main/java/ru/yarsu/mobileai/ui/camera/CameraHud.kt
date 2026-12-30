@@ -61,6 +61,7 @@ internal fun CameraTopPanel(
     state: ClassifierUiState,
     live: LiveState?,
     isDarkTheme: Boolean,
+    showThemeToggle: Boolean = true,
     onBack: () -> Unit,
     onToggleTheme: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -115,13 +116,17 @@ internal fun CameraTopPanel(
                 }
             }
 
-            OverlayCircleButton(
-                icon = if (isDarkTheme) Icons.Filled.LightMode else Icons.Filled.DarkMode,
-                contentDescription = "Переключить тему",
-                background = pillBg,
-                border = pillBorder,
-                onClick = onToggleTheme,
-            )
+            if (showThemeToggle) {
+                OverlayCircleButton(
+                    icon = if (isDarkTheme) Icons.Filled.LightMode else Icons.Filled.DarkMode,
+                    contentDescription = "Переключить тему",
+                    background = pillBg,
+                    border = pillBorder,
+                    onClick = onToggleTheme,
+                )
+            } else {
+                Spacer(Modifier.size(44.dp))
+            }
         }
 
         Row(
