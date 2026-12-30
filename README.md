@@ -8,9 +8,9 @@
 
 ## Скачать приложение (APK)
 
-[![Download APK](https://img.shields.io/badge/Скачать_APK-GitHub_Releases-0F294A?style=for-the-badge&logo=android)](https://github.com/viuuga/REPO/releases/latest/download/app-debug.apk)
+[![Download APK](https://img.shields.io/badge/Скачать_APK-GitHub_Releases-0F294A?style=for-the-badge&logo=android)](https://github.com/viuuga/test-cnn/releases/latest/download/app-debug.apk)
 
-> **Примечание для владельца репозитория:** замените `REPO` в ссылке выше на имя вашего GitHub-репозитория и прикрепите файл `app-debug.apk` к релизу (**Releases → Create a new release**). Ссылка `releases/latest/download/app-debug.apk` всегда будет автоматически скачивать самую свежую версию APK.
+> **Примечание:** прикрепите файл `app-debug.apk` к последнему релизу (**Releases → Create a new release**) в этом репозитории, чтобы кнопка выше сразу скачивала готовую сборку.
 
 ---
 
