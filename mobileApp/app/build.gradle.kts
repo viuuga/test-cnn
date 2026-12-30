@@ -10,7 +10,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "ru.yarsu.mobileai"
+        applicationId = "ru.yarsu.testcnn"
         minSdk = 26
         targetSdk = 37
         versionCode = 1

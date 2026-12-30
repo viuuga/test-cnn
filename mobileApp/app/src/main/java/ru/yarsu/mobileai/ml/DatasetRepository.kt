@@ -29,7 +29,7 @@ class DatasetRepository(context: Context) {
             setProperty("id", id)
             setProperty("name", name.trim().ifEmpty { "Датасет" })
         }
-        File(dir, "dataset.properties").outputStream().use { props.store(it, "MobileAI dataset") }
+        File(dir, "dataset.properties").outputStream().use { props.store(it, "test-cnn dataset") }
         return read(dir) ?: error("Не удалось создать датасет")
     }
 
@@ -39,7 +39,7 @@ class DatasetRepository(context: Context) {
         if (!metadata.exists()) return null
         val props = Properties().apply { metadata.inputStream().use { load(it) } }
         props.setProperty("name", name.trim().ifEmpty { props.getProperty("name", "Датасет") })
-        metadata.outputStream().use { props.store(it, "MobileAI dataset") }
+        metadata.outputStream().use { props.store(it, "test-cnn dataset") }
         return read(dir)
     }
 

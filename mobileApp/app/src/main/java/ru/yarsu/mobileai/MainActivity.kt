@@ -10,7 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import ru.yarsu.mobileai.ui.AppRoot
-import ru.yarsu.mobileai.ui.theme.MobileAiTheme
+import ru.yarsu.mobileai.ui.theme.TestCnnTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -19,7 +19,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val systemDark = isSystemInDarkTheme()
             var isDarkTheme by rememberSaveable { mutableStateOf(systemDark) }
-            MobileAiTheme(darkTheme = isDarkTheme) {
+            TestCnnTheme(darkTheme = isDarkTheme) {
                 AppRoot(
                     isDarkTheme = isDarkTheme,
                     onToggleTheme = { isDarkTheme = !isDarkTheme },

@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "mobileAi"
+rootProject.name = "test-cnn"
 include(":app")

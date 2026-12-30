@@ -8,7 +8,7 @@ import java.io.File
  * Все файлы хранятся во внутренней директории приложения (`filesDir/models`).
  */
 object ModelStorage {
-    private const val PREFS_NAME = "mobileai_model_storage"
+    private const val PREFS_NAME = "test_cnn_model_storage"
     private const val KEY_BASE_URL = "models_base_url"
 
     /**

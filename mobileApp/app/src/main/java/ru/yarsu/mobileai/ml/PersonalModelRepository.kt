@@ -170,7 +170,7 @@ class PersonalModelRepository(context: Context) {
             setProperty("updatedAtEpochMs", model.updatedAtEpochMs.toString())
         }
         model.metadataFile.parentFile?.mkdirs()
-        model.metadataFile.outputStream().use { props.store(it, "MobileAI personal model") }
+        model.metadataFile.outputStream().use { props.store(it, "test-cnn personal model") }
     }
 
     private fun readLabels(file: File): List<String> =

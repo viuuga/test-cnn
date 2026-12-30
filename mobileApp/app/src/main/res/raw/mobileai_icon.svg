@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" role="img" aria-labelledby="title desc">
-  <title id="title">MobileAI: ИИ-классификация фото в реальном времени</title>
+  <title id="title">test-cnn: ИИ-классификация фото в реальном времени</title>
   <desc id="desc">Видоискатель камеры с искрой ИИ внутри и лаймовым акцентом распознавания.</desc>
 
   <defs>

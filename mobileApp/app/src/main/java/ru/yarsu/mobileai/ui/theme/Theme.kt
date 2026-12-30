@@ -75,7 +75,7 @@ private val LightColorScheme = lightColorScheme(
 )
 
 @Composable
-fun MobileAiTheme(
+fun TestCnnTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit,

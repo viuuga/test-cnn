@@ -255,7 +255,7 @@ private fun AppDrawerContent(
         ) {
             Column {
                 Text(
-                    text = "MobileAI",
+                    text = "test-cnn",
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -309,7 +309,7 @@ private fun AppTopBar(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(
-                        text = "MobileAI",
+                        text = "test-cnn",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                     )

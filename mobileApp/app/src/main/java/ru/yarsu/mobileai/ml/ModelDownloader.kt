@@ -105,7 +105,7 @@ object ModelDownloader {
                 connectTimeout = CONNECT_TIMEOUT_MS
                 readTimeout = READ_TIMEOUT_MS
                 instanceFollowRedirects = true
-                setRequestProperty("User-Agent", "MobileAI-Android")
+                setRequestProperty("User-Agent", "test-cnn-Android")
             }
             val code = conn.responseCode
             if (code in listOf(301, 302, 303, 307, 308)) {
