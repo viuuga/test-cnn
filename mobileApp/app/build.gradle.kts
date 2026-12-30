@@ -23,8 +23,7 @@ android {
         release {
             signingConfig = signingConfigs.getByName("debug")
             optimization {
-                enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**", "com.google.ai.edge.litert.**")
+                enable = false
             }
         }
     }
