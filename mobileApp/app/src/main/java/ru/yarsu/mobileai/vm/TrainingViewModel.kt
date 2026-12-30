@@ -34,7 +34,7 @@ data class TrainingUiState(
     val selectedDataset: Dataset? = null,
     val newModelName: String = "",
     val fineTuneMode: PersonalFineTuneMode = PersonalFineTuneMode.FINE_TUNE_THIS_MODEL,
-    val trainingMode: PersonalTrainingMode = PersonalTrainingMode.FINE_TUNE_EXISTING,
+    val trainingMode: PersonalTrainingMode = PersonalTrainingMode.FRESH_CLEAN,
     val epochs: Int = 3,
     val training: Boolean = false,
     val progress: String = "",

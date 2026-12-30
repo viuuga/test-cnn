@@ -43,7 +43,6 @@ import ru.yarsu.mobileai.ui.training.DatasetPickerDialog
 import ru.yarsu.mobileai.ui.training.EpochsSelector
 import ru.yarsu.mobileai.ui.training.FineTuneModePickerDialog
 import ru.yarsu.mobileai.ui.training.PersonalModelsListSection
-import ru.yarsu.mobileai.ui.training.TrainingModeSelector
 import ru.yarsu.mobileai.ui.training.TrainingModelPickerDialog
 import ru.yarsu.mobileai.ui.training.TrainingProgressCard
 import ru.yarsu.mobileai.ui.training.TrainingSelectorCard
@@ -157,13 +156,6 @@ fun TrainingScreen(
                 singleLine = true,
             )
         }
-
-        TrainingModeSelector(
-            selectedMode = state.trainingMode,
-            activeModel = state.activePersonalModel ?: state.selectedPersonalModel,
-            enabled = !state.training,
-            onSelectMode = viewModel::setTrainingMode,
-        )
 
         EpochsSelector(
             epochs = state.epochs,

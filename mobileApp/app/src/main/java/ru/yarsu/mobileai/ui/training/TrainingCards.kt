@@ -25,10 +25,12 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -288,6 +290,12 @@ internal fun EpochsSelector(
             FilledTonalIconButton(
                 onClick = { onSelectEpochs((epochs - 1).coerceAtLeast(1)) },
                 enabled = enabled && epochs > 1,
+                colors = IconButtonDefaults.filledTonalIconButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                    disabledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+                ),
                 modifier = Modifier.size(36.dp),
             ) {
                 Icon(Icons.Filled.Remove, contentDescription = "Уменьшить", modifier = Modifier.size(18.dp))
@@ -298,12 +306,23 @@ internal fun EpochsSelector(
                 onValueChange = { onSelectEpochs(it.roundToInt().coerceIn(1, maxEpochs)) },
                 valueRange = 1f..maxEpochs.toFloat(),
                 enabled = enabled,
+                colors = SliderDefaults.colors(
+                    thumbColor = MaterialTheme.colorScheme.primary,
+                    activeTrackColor = MaterialTheme.colorScheme.primary,
+                    inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                ),
                 modifier = Modifier.weight(1f),
             )
 
             FilledTonalIconButton(
                 onClick = { onSelectEpochs((epochs + 1).coerceAtMost(maxEpochs)) },
                 enabled = enabled && epochs < maxEpochs,
+                colors = IconButtonDefaults.filledTonalIconButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                    disabledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+                ),
                 modifier = Modifier.size(36.dp),
             ) {
                 Icon(Icons.Filled.Add, contentDescription = "Увеличить", modifier = Modifier.size(18.dp))
