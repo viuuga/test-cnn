@@ -37,7 +37,7 @@ object ModelStorage {
     }
 
     fun isFamilyAnyDownloaded(context: Context, family: ModelFamily): Boolean =
-        Precision.entries.any { precision -> isDownloaded(context, ModelCatalog.spec(family, precision)) }
+        ModelCatalog.precisionsFor(family).any { precision -> isDownloaded(context, ModelCatalog.spec(family, precision)) }
 
     fun isTrainingModelDownloaded(context: Context, family: ModelFamily): Boolean {
         val file = trainingModelFile(context, family)
@@ -93,6 +93,8 @@ object ModelStorage {
         "convnext_v2_large_fp16.tflite" to 396_233_836L,
         "convnext_v2_large_int8.tflite" to 202_776_896L,
         "convnext_v2_large_drq.tflite" to 201_549_288L,
+        "convnext_v2_large_int4_kl.tflite" to 197_709_552L,
+        "resnet50_v2_int4_kl.tflite" to 13_388_960L,
         "mobilenet_v2_fp32.tflite" to 14_013_408L,
         "mobilenet_v2_fp16.tflite" to 7_074_392L,
         "mobilenet_v2_int8.tflite" to 4_033_280L,
@@ -137,5 +139,29 @@ object ModelStorage {
         "starnet_s4_fp16.tflite" to 15_047_836L,
         "starnet_s4_int8.tflite" to 8_513_320L,
         "starnet_s4_drq.tflite" to 8_079_928L,
+        "unireplknet_a_fp32.tflite" to 17_840_792L,
+        "unireplknet_a_fp16.tflite" to 8_990_872L,
+        "unireplknet_a_int8.tflite" to 4_952_696L,
+        "unireplknet_a_drq.tflite" to 4_788_648L,
+        "unireplknet_f_fp32.tflite" to 25_032_456L,
+        "unireplknet_f_fp16.tflite" to 12_586_704L,
+        "unireplknet_f_int8.tflite" to 6_826_000L,
+        "unireplknet_f_drq.tflite" to 6_636_376L,
+        "unireplknet_p_fp32.tflite" to 43_058_408L,
+        "unireplknet_p_fp16.tflite" to 21_599_680L,
+        "unireplknet_p_int8.tflite" to 11_483_256L,
+        "unireplknet_p_drq.tflite" to 11_233_368L,
+        "unireplknet_n_fp32.tflite" to 73_378_068L,
+        "unireplknet_n_fp16.tflite" to 36_768_980L,
+        "unireplknet_n_int8.tflite" to 19_351_040L,
+        "unireplknet_n_drq.tflite" to 18_993_112L,
+        "unireplknet_t_fp32.tflite" to 124_336_360L,
+        "unireplknet_t_fp16.tflite" to 62_310_716L,
+        "unireplknet_t_int8.tflite" to 32_966_816L,
+        "unireplknet_t_drq.tflite" to 32_288_304L,
+        "unireplknet_s_fp32.tflite" to 222_823_808L,
+        "unireplknet_s_fp16.tflite" to 111_597_492L,
+        "unireplknet_s_int8.tflite" to 58_654_232L,
+        "unireplknet_s_drq.tflite" to 57_579_576L,
     )
 }

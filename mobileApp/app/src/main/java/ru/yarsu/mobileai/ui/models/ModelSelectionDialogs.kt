@@ -15,8 +15,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import ru.yarsu.mobileai.ml.ModelSpec
+import ru.yarsu.mobileai.ui.LocalAppLanguage
 import ru.yarsu.mobileai.ui.formatMb
 import ru.yarsu.mobileai.ui.theme.MonoSmallStyle
+import ru.yarsu.mobileai.ui.tr
 
 @Composable
 internal fun DownloadModelDialog(
@@ -31,10 +33,16 @@ internal fun DownloadModelDialog(
     onDismiss: () -> Unit,
 ) {
     val sizeSuffix = if (expectedBytes > 0L) " (~${formatMb(expectedBytes)})" else ""
+    val lang = LocalAppLanguage.current
 
     AlertDialog(
         onDismissRequest = { if (!isDownloading) onDismiss() },
-        title = { Text(if (isDownloading) "Загрузка модели" else "Скачать модель?") },
+        title = {
+            Text(
+                if (isDownloading) tr("Загрузка модели", "Downloading model")
+                else tr("Скачать модель?", "Download model?"),
+            )
+        },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
@@ -44,7 +52,10 @@ internal fun DownloadModelDialog(
                 )
                 if (!isDownloading) {
                     Text(
-                        text = "Эта квантизация не установлена на устройстве. Загрузить файл из удалённого хранилища?",
+                        text = tr(
+                            "Эта квантизация не установлена на устройстве. Загрузить файл из удалённого хранилища?",
+                            "This quantization is not installed on the device. Download from remote storage?",
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -67,7 +78,7 @@ internal fun DownloadModelDialog(
                     } else {
                         LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                         Text(
-                            text = "Скачано: ${formatMb(downloadedBytes)}",
+                            text = lang.tr("Скачано: ${formatMb(downloadedBytes)}", "Downloaded: ${formatMb(downloadedBytes)}"),
                             style = MonoSmallStyle,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -85,13 +96,13 @@ internal fun DownloadModelDialog(
         confirmButton = {
             if (!isDownloading) {
                 TextButton(onClick = onConfirmDownload) {
-                    Text("Скачать")
+                    Text(tr("Скачать", "Download"))
                 }
             }
         },
         dismissButton = {
             TextButton(onClick = { if (isDownloading) onCancelDownload() else onDismiss() }) {
-                Text(if (isDownloading) "Отменить" else "Закрыть")
+                Text(if (isDownloading) tr("Отменить", "Cancel") else tr("Закрыть", "Close"))
             }
         },
     )
@@ -112,18 +123,27 @@ internal fun ManageModelDialog(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = if (sizeBytes > 0L) {
-                        "Занимает на устройстве: ${formatMb(sizeBytes)}"
+                        tr(
+                            "Занимает на устройстве: ${formatMb(sizeBytes)}",
+                            "Size on device: ${formatMb(sizeBytes)}",
+                        )
                     } else {
-                        "Модель установлена на устройстве."
+                        tr("Модель установлена на устройстве.", "Model is installed on device.")
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
                     text = if (spec.family.supportsOnDeviceTraining) {
-                        "Вы можете переобучить модель на своих данных или удалить её файл с устройства."
+                        tr(
+                            "Вы можете переобучить модель на своих данных или удалить её файл с устройства.",
+                            "You can retrain this model on your data or delete its file from the device.",
+                        )
                     } else {
-                        "Для этой архитектуры дообучение на устройстве отключено. Вы можете удалить файл с устройства."
+                        tr(
+                            "Для этой архитектуры дообучение на устройстве отключено. Вы можете удалить файл с устройства.",
+                            "On-device training is disabled for this architecture. You can delete its file from the device.",
+                        )
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -134,20 +154,20 @@ internal fun ManageModelDialog(
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (spec.family.supportsOnDeviceTraining) {
                     TextButton(onClick = onRetrain) {
-                        Text("Переобучить")
+                        Text(tr("Переобучить", "Retrain"))
                     }
                 }
                 TextButton(
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
                     onClick = onDelete,
                 ) {
-                    Text("Удалить")
+                    Text(tr("Удалить", "Delete"))
                 }
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Отмена")
+                Text(tr("Отмена", "Cancel"))
             }
         },
     )

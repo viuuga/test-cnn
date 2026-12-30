@@ -19,6 +19,7 @@ import ru.yarsu.mobileai.bench.BenchmarkResult
 import ru.yarsu.mobileai.bench.BenchmarkRunner
 import ru.yarsu.mobileai.bench.CsvExporter
 import ru.yarsu.mobileai.ml.AcceleratorKind
+import ru.yarsu.mobileai.ml.ModelCatalog
 import ru.yarsu.mobileai.ml.ModelFamily
 import ru.yarsu.mobileai.ml.Precision
 import java.io.File
@@ -144,11 +145,11 @@ class BenchmarkViewModel(application: Application) : AndroidViewModel(applicatio
     private fun buildConfigs(state: BenchmarkUiState): List<BenchmarkConfig> {
         val configs = mutableListOf<BenchmarkConfig>()
         for (family in ModelFamily.entries.filter { it in state.families }) {
-            for (precision in Precision.entries.filter { it in state.precisions }) {
+            for (precision in ModelCatalog.precisionsFor(family).filter { it in state.precisions }) {
                 if (state.useCpu) {
                     val threads = when (precision) {
                         Precision.FP32, Precision.INT8 -> state.threads
-                        Precision.FP16, Precision.DRQ -> setOf(4)
+                        Precision.FP16, Precision.DRQ, Precision.INT4_KL -> setOf(4)
                     }
                     threads.sorted().forEach { thread ->
                         configs += BenchmarkConfig(
@@ -159,7 +160,7 @@ class BenchmarkViewModel(application: Application) : AndroidViewModel(applicatio
                         )
                     }
                 }
-                if (state.useGpu && precision != Precision.DRQ) {
+                if (state.useGpu && precision != Precision.DRQ && precision != Precision.INT4_KL) {
                     configs += BenchmarkConfig(
                         family = family,
                         precision = precision,

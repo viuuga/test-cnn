@@ -38,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import ru.yarsu.mobileai.ml.AcceleratorKind
+import ru.yarsu.mobileai.ml.ModelCatalog
 import ru.yarsu.mobileai.ml.ModelFamily
 import ru.yarsu.mobileai.ml.Precision
 import ru.yarsu.mobileai.ui.ChipRow
@@ -205,7 +206,7 @@ internal fun ModelSettingsSheet(
                 }
 
                 ChipRow("Точность") {
-                    Precision.entries.forEach { precision ->
+                    ModelCatalog.precisionsFor(state.family).forEach { precision ->
                         SelectChip(
                             label = precision.displayName,
                             selected = state.precision == precision,

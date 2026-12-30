@@ -52,11 +52,16 @@ import ru.yarsu.mobileai.ml.ModelStorage
 import ru.yarsu.mobileai.ml.PersonalFineTuneMode
 import ru.yarsu.mobileai.ml.PersonalModel
 import ru.yarsu.mobileai.ml.Precision
+import ru.yarsu.mobileai.ui.AppLanguage
+import ru.yarsu.mobileai.ui.LocalAppLanguage
+import ru.yarsu.mobileai.ui.formatMb
 import ru.yarsu.mobileai.ui.models.DownloadModelDialog
-import ru.yarsu.mobileai.ui.models.ModelFamilyCard
 import ru.yarsu.mobileai.ui.models.NavigationGroupCard
 import ru.yarsu.mobileai.ui.models.PersonalModelCard
+import ru.yarsu.mobileai.ui.models.QuantizationOptionCard
+import ru.yarsu.mobileai.ui.models.paramTag
 import ru.yarsu.mobileai.ui.theme.MonoSmallStyle
+import ru.yarsu.mobileai.ui.tr
 
 @Composable
 internal fun DatasetPickerDialog(
@@ -244,12 +249,16 @@ internal fun TrainingModelPickerDialog(
 
     var selectedGroupId by remember { mutableStateOf<String?>(null) }
     var selectedVersionId by remember { mutableStateOf<String?>(null) }
+    var selectedFamilyId by remember { mutableStateOf<String?>(null) }
 
     val selectedGroup = remember(selectedGroupId) {
         ModelCatalog.architectureGroups.firstOrNull { it.id == selectedGroupId }
     }
     val selectedVersion = remember(selectedGroup, selectedVersionId) {
         selectedGroup?.versions?.firstOrNull { it.id == selectedVersionId }
+    }
+    val selectedFamily = remember(selectedVersion, selectedFamilyId) {
+        selectedVersion?.models?.firstOrNull { it.id == selectedFamilyId }
     }
 
     fun readInstalledMap(): Map<ModelSpec, Boolean> =
@@ -270,21 +279,29 @@ internal fun TrainingModelPickerDialog(
     }
 
     fun isAnyInstalled(models: List<ModelFamily>): Boolean = models.any { family ->
-        ModelCatalog.precisions.any { precision ->
+        ModelCatalog.precisionsFor(family).any { precision ->
             installedMap[ModelCatalog.spec(family, precision)] == true
         }
     }
 
     fun navigateBack() {
-        if (selectedVersion != null && (selectedGroup?.versions?.size ?: 0) > 1) {
-            selectedVersionId = null
-        } else {
-            selectedGroupId = null
-            selectedVersionId = null
+        when {
+            selectedFamily != null && (selectedVersion?.models?.size ?: 0) > 1 -> {
+                selectedFamilyId = null
+            }
+            selectedVersion != null && (selectedGroup?.versions?.size ?: 0) > 1 -> {
+                selectedFamilyId = null
+                selectedVersionId = null
+            }
+            else -> {
+                selectedFamilyId = null
+                selectedVersionId = null
+                selectedGroupId = null
+            }
         }
     }
 
-    LaunchedEffect(selectedGroupId, selectedVersionId) {
+    LaunchedEffect(selectedGroupId, selectedVersionId, selectedFamilyId) {
         scrollState.scrollTo(0)
     }
 
@@ -310,7 +327,8 @@ internal fun TrainingModelPickerDialog(
                         text = when {
                             selectedGroup == null -> "Выберите модель"
                             selectedVersion == null -> selectedGroup.displayName
-                            else -> selectedVersion.displayName
+                            selectedFamily == null -> selectedVersion.displayName
+                            else -> selectedFamily.displayName
                         },
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
@@ -350,16 +368,23 @@ internal fun TrainingModelPickerDialog(
                                 }
                                 NavigationGroupCard(
                                     title = group.displayName,
-                                    description = group.description,
+                                    description = tr(group.description, group.descriptionEn),
                                     badgeText = badgeText,
                                     anyInstalled = isAnyInstalled(group.allModels),
                                     isFeatured = group.id == "convnext",
                                     onClick = {
                                         selectedGroupId = group.id
-                                        selectedVersionId = if (group.versions.size == 1) {
-                                            group.versions.first().id
+                                        if (group.versions.size == 1) {
+                                            val onlyVersion = group.versions.first()
+                                            selectedVersionId = onlyVersion.id
+                                            selectedFamilyId = if (onlyVersion.models.size == 1) {
+                                                onlyVersion.models.first().id
+                                            } else {
+                                                null
+                                            }
                                         } else {
-                                            null
+                                            selectedVersionId = null
+                                            selectedFamilyId = null
                                         }
                                     },
                                 )
@@ -396,19 +421,54 @@ internal fun TrainingModelPickerDialog(
                             selectedGroup.versions.forEach { version ->
                                 NavigationGroupCard(
                                     title = version.displayName,
-                                    description = version.description,
-                                    badgeText = "${version.models.size} мод.",
+                                    description = tr(version.description, version.descriptionEn),
+                                    badgeText = "${version.models.size}",
                                     anyInstalled = isAnyInstalled(version.models),
-                                    onClick = { selectedVersionId = version.id },
+                                    onClick = {
+                                        selectedVersionId = version.id
+                                        selectedFamilyId = if (version.models.size == 1) {
+                                            version.models.first().id
+                                        } else {
+                                            null
+                                        }
+                                    },
+                                )
+                            }
+                        }
+
+                        selectedFamily == null -> {
+                            val backLabel = if (selectedGroup.versions.size > 1) {
+                                selectedGroup.displayName
+                            } else {
+                                "Семейства моделей"
+                            }
+                            PickerBackRow(
+                                label = backLabel,
+                                onClick = { navigateBack() },
+                            )
+                            selectedVersion.models.forEach { family ->
+                                val fp32Size = fp32Sizes[family] ?: 0L
+                                val badgeText = if (fp32Size > 0L) {
+                                    "${family.paramTag} · ${formatMb(fp32Size)}"
+                                } else {
+                                    family.paramTag
+                                }
+                                NavigationGroupCard(
+                                    title = family.displayName,
+                                    description = tr(family.description, family.descriptionEn),
+                                    badgeText = badgeText,
+                                    anyInstalled = isAnyInstalled(listOf(family)),
+                                    isFeatured = family == ModelFamily.CONVNEXT_V2_LARGE,
+                                    onClick = { selectedFamilyId = family.id },
                                 )
                             }
                         }
 
                         else -> {
-                            val backLabel = if (selectedGroup.versions.size > 1) {
-                                selectedGroup.displayName
-                            } else {
-                                "Семейства моделей"
+                            val backLabel = when {
+                                selectedVersion.models.size > 1 -> selectedVersion.displayName
+                                selectedGroup.versions.size > 1 -> selectedGroup.displayName
+                                else -> "Семейства моделей"
                             }
                             PickerBackRow(
                                 label = backLabel,
@@ -419,23 +479,20 @@ internal fun TrainingModelPickerDialog(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
-                            selectedVersion.models.forEach { family ->
-                                ModelFamilyCard(
-                                    family = family,
-                                    fp32SizeBytes = fp32Sizes[family] ?: 0L,
-                                    installedMap = installedMap,
-                                    onPrecisionClick = { spec, isInstalled ->
-                                        if (isInstalled) {
-                                            onSelectBaseModel(spec)
-                                            onDismiss()
-                                        } else {
-                                            downloadError = null
-                                            downloadedBytes = 0L
-                                            totalBytes = ModelStorage.expectedSizeBytes(spec)
-                                            downloadDialogSpec = spec
-                                        }
-                                    },
-                                    onPrecisionLongClick = { spec, isInstalled ->
+                            ModelCatalog.precisionsFor(selectedFamily).forEach { precision ->
+                                val spec = ModelCatalog.spec(selectedFamily, precision)
+                                val isInstalled = installedMap[spec] == true
+                                val sizeBytes = if (isInstalled) {
+                                    ModelStorage.downloadedSizeBytes(context, spec)
+                                } else {
+                                    ModelStorage.expectedSizeBytes(spec)
+                                }
+                                QuantizationOptionCard(
+                                    spec = spec,
+                                    sizeBytes = sizeBytes,
+                                    isInstalled = isInstalled,
+                                    isHighlight = isInstalled && selectedPersonalModel == null && selectedModel == spec,
+                                    onClick = {
                                         if (isInstalled) {
                                             onSelectBaseModel(spec)
                                             onDismiss()

@@ -16,6 +16,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -37,6 +40,7 @@ import ru.yarsu.mobileai.ml.Precision
 import ru.yarsu.mobileai.ui.formatMb
 import ru.yarsu.mobileai.ui.theme.AccentEmerald
 import ru.yarsu.mobileai.ui.theme.MonoSmallStyle
+import ru.yarsu.mobileai.ui.tr
 
 internal val ModelFamily.paramTag: String
     get() = when (this) {
@@ -51,6 +55,12 @@ internal val ModelFamily.paramTag: String
         ModelFamily.STARNET_S2 -> "3.7M"
         ModelFamily.STARNET_S3 -> "5.8M"
         ModelFamily.STARNET_S4 -> "7.5M"
+        ModelFamily.UNIREPLKNET_A -> "4.4M"
+        ModelFamily.UNIREPLKNET_F -> "6.2M"
+        ModelFamily.UNIREPLKNET_P -> "10.7M"
+        ModelFamily.UNIREPLKNET_N -> "18.3M"
+        ModelFamily.UNIREPLKNET_T -> "31M"
+        ModelFamily.UNIREPLKNET_S -> "56M"
     }
 
 @Composable
@@ -81,18 +91,16 @@ internal fun NavigationGroupCard(
         colors = CardDefaults.cardColors(containerColor = containerColor),
         border = BorderStroke(width = 1.dp, color = borderColor),
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(end = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = title,
@@ -100,17 +108,29 @@ internal fun NavigationGroupCard(
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(end = 8.dp),
                 )
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = "Открыть",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(
                     text = description,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(end = 8.dp),
                 )
-            }
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
                 Surface(
                     shape = CircleShape,
                     color = if (anyInstalled) {
@@ -127,14 +147,10 @@ internal fun NavigationGroupCard(
                         } else {
                             MaterialTheme.colorScheme.error
                         },
+                        maxLines = 1,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                     )
                 }
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    contentDescription = "Открыть",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
             }
         }
     }
@@ -150,7 +166,8 @@ internal fun ModelFamilyCard(
     onPrecisionLongClick: (ModelSpec, Boolean) -> Unit,
 ) {
     val isFeatured = family == ModelFamily.CONVNEXT_V2_LARGE
-    val anyInstalled = ModelCatalog.precisions.any { precision ->
+    val familyPrecisions = ModelCatalog.precisionsFor(family)
+    val anyInstalled = familyPrecisions.any { precision ->
         installedMap[ModelCatalog.spec(family, precision)] == true
     }
     val sizeTag = if (fp32SizeBytes > 0L) {
@@ -228,7 +245,7 @@ internal fun ModelFamilyCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                ModelCatalog.precisions.forEach { precision ->
+                familyPrecisions.forEach { precision ->
                     val spec = ModelCatalog.spec(family, precision)
                     val isInstalled = installedMap[spec] == true
                     val isHighlight = isInstalled &&
@@ -285,6 +302,133 @@ private fun PrecisionPill(
             color = textColor,
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
         )
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+internal fun QuantizationOptionCard(
+    spec: ModelSpec,
+    sizeBytes: Long,
+    isInstalled: Boolean,
+    isHighlight: Boolean = false,
+    onClick: () -> Unit,
+    onManageClick: (() -> Unit)? = null,
+) {
+    val containerColor = when {
+        !isInstalled -> MaterialTheme.colorScheme.error.copy(alpha = 0.08f)
+        isHighlight -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.14f)
+        else -> MaterialTheme.colorScheme.surfaceContainerLowest
+    }
+    val borderColor = when {
+        !isInstalled -> MaterialTheme.colorScheme.error.copy(alpha = 0.40f)
+        isHighlight -> MaterialTheme.colorScheme.primary
+        else -> MaterialTheme.colorScheme.outlineVariant
+    }
+
+    val localizedNote = when (spec.precision) {
+        Precision.FP32 -> tr("Без квантизации", "No quantization (float32)")
+        Precision.FP16 -> tr("Веса в float16", "Float16 weights")
+        Precision.INT8 -> tr("Full integer, калибровка", "Full integer, calibrated")
+        Precision.DRQ -> tr("Динамическая квантизация", "Dynamic range quantization")
+        Precision.INT4_KL -> tr("Смешанная 4-бит + 8-бит", "Mixed 4-bit + 8-bit")
+    }
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = { if (isInstalled) onManageClick?.invoke() else onClick() },
+            ),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = containerColor),
+        border = BorderStroke(width = if (isHighlight && isInstalled) 2.dp else 1.dp, color = borderColor),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = spec.precision.displayName,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = if (isInstalled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
+                    )
+                    Surface(
+                        shape = CircleShape,
+                        color = if (isInstalled) {
+                            AccentEmerald.copy(alpha = 0.15f)
+                        } else {
+                            MaterialTheme.colorScheme.error.copy(alpha = 0.14f)
+                        },
+                    ) {
+                        Text(
+                            text = if (isInstalled) tr("Скачана", "Installed") else tr("Не скачана", "Not installed"),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (isInstalled) AccentEmerald else MaterialTheme.colorScheme.error,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                        )
+                    }
+                }
+                Text(
+                    text = localizedNote,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                if (sizeBytes > 0L) {
+                    Surface(
+                        shape = CircleShape,
+                        color = if (isInstalled) {
+                            MaterialTheme.colorScheme.surfaceContainerHigh
+                        } else {
+                            MaterialTheme.colorScheme.error.copy(alpha = 0.12f)
+                        },
+                    ) {
+                        Text(
+                            text = formatMb(sizeBytes),
+                            style = MonoSmallStyle,
+                            color = if (isInstalled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        )
+                    }
+                }
+                if (isInstalled && onManageClick != null) {
+                    IconButton(onClick = onManageClick) {
+                        Icon(
+                            imageVector = Icons.Filled.MoreVert,
+                            contentDescription = tr("Управление", "Manage"),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                } else {
+                    Icon(
+                        imageVector = if (isInstalled) Icons.Filled.PlayArrow else Icons.Filled.Download,
+                        contentDescription = null,
+                        tint = if (isInstalled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                    )
+                }
+            }
+        }
     }
 }
 

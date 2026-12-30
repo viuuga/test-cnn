@@ -46,9 +46,10 @@ import ru.yarsu.mobileai.ml.PersonalModel
 import ru.yarsu.mobileai.ml.Precision
 import ru.yarsu.mobileai.ui.models.DownloadModelDialog
 import ru.yarsu.mobileai.ui.models.ManageModelDialog
-import ru.yarsu.mobileai.ui.models.ModelFamilyCard
 import ru.yarsu.mobileai.ui.models.NavigationGroupCard
 import ru.yarsu.mobileai.ui.models.PersonalModelCard
+import ru.yarsu.mobileai.ui.models.QuantizationOptionCard
+import ru.yarsu.mobileai.ui.models.paramTag
 import ru.yarsu.mobileai.ui.theme.MonoSmallStyle
 
 /**
@@ -72,6 +73,7 @@ fun ModelSelectionScreen(
 
     var selectedGroupId by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedVersionId by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedFamilyId by rememberSaveable { mutableStateOf<String?>(null) }
 
     val selectedGroup = remember(selectedGroupId) {
         ModelCatalog.architectureGroups.firstOrNull { it.id == selectedGroupId }
@@ -79,13 +81,24 @@ fun ModelSelectionScreen(
     val selectedVersion = remember(selectedGroup, selectedVersionId) {
         selectedGroup?.versions?.firstOrNull { it.id == selectedVersionId }
     }
+    val selectedFamily = remember(selectedVersion, selectedFamilyId) {
+        selectedVersion?.models?.firstOrNull { it.id == selectedFamilyId }
+    }
 
     fun navigateBack() {
-        if (selectedVersion != null && (selectedGroup?.versions?.size ?: 0) > 1) {
-            selectedVersionId = null
-        } else {
-            selectedGroupId = null
-            selectedVersionId = null
+        when {
+            selectedFamily != null && (selectedVersion?.models?.size ?: 0) > 1 -> {
+                selectedFamilyId = null
+            }
+            selectedVersion != null && (selectedGroup?.versions?.size ?: 0) > 1 -> {
+                selectedFamilyId = null
+                selectedVersionId = null
+            }
+            else -> {
+                selectedFamilyId = null
+                selectedVersionId = null
+                selectedGroupId = null
+            }
         }
     }
 
@@ -93,7 +106,7 @@ fun ModelSelectionScreen(
         navigateBack()
     }
 
-    LaunchedEffect(selectedGroupId, selectedVersionId) {
+    LaunchedEffect(selectedGroupId, selectedVersionId, selectedFamilyId) {
         scrollState.scrollTo(0)
     }
 
@@ -118,7 +131,7 @@ fun ModelSelectionScreen(
     }
 
     fun isAnyInstalled(models: List<ModelFamily>): Boolean = models.any { family ->
-        ModelCatalog.precisions.any { precision ->
+        ModelCatalog.precisionsFor(family).any { precision ->
             installedMap[ModelCatalog.spec(family, precision)] == true
         }
     }
@@ -157,7 +170,7 @@ fun ModelSelectionScreen(
                 SectionHeader(
                     title = tr("Семейства моделей", "Model families"),
                     countText = if (language == AppLanguage.EN) {
-                        "${ModelCatalog.architectureGroups.size} families"
+                        formatEnglishCount(ModelCatalog.architectureGroups.size, "family", "families")
                     } else {
                         formatRussianCount(ModelCatalog.architectureGroups.size, "семейство", "семейства", "семейств")
                     },
@@ -168,9 +181,9 @@ fun ModelSelectionScreen(
                         val modelsCount = group.allModels.size
                         val badgeText = if (language == AppLanguage.EN) {
                             if (group.versions.size > 1) {
-                                "${group.versions.size} versions · $modelsCount"
+                                "${formatEnglishCount(group.versions.size, "version", "versions")} · $modelsCount"
                             } else {
-                                "$modelsCount models"
+                                formatEnglishCount(modelsCount, "model", "models")
                             }
                         } else if (group.versions.size > 1) {
                             "${formatRussianCount(group.versions.size, "версия", "версии", "версий")} · $modelsCount"
@@ -179,16 +192,23 @@ fun ModelSelectionScreen(
                         }
                         NavigationGroupCard(
                             title = group.displayName,
-                            description = group.description,
+                            description = tr(group.description, group.descriptionEn),
                             badgeText = badgeText,
                             anyInstalled = isAnyInstalled(group.allModels),
                             isFeatured = group.id == "convnext",
                             onClick = {
                                 selectedGroupId = group.id
-                                selectedVersionId = if (group.versions.size == 1) {
-                                    group.versions.first().id
+                                if (group.versions.size == 1) {
+                                    val onlyVersion = group.versions.first()
+                                    selectedVersionId = onlyVersion.id
+                                    selectedFamilyId = if (onlyVersion.models.size == 1) {
+                                        onlyVersion.models.first().id
+                                    } else {
+                                        null
+                                    }
                                 } else {
-                                    null
+                                    selectedVersionId = null
+                                    selectedFamilyId = null
                                 }
                             },
                         )
@@ -232,7 +252,7 @@ fun ModelSelectionScreen(
                 SectionHeader(
                     title = tr("Версии", "Versions"),
                     countText = if (language == AppLanguage.EN) {
-                        "${selectedGroup.versions.size} versions"
+                        formatEnglishCount(selectedGroup.versions.size, "version", "versions")
                     } else {
                         formatRussianCount(selectedGroup.versions.size, "версия", "версии", "версий")
                     },
@@ -242,20 +262,27 @@ fun ModelSelectionScreen(
                     selectedGroup.versions.forEach { version ->
                         NavigationGroupCard(
                             title = version.displayName,
-                            description = version.description,
+                            description = tr(version.description, version.descriptionEn),
                             badgeText = if (language == AppLanguage.EN) {
-                                "${version.models.size} models"
+                                formatEnglishCount(version.models.size, "model", "models")
                             } else {
                                 formatRussianCount(version.models.size, "модель", "модели", "моделей")
                             },
                             anyInstalled = isAnyInstalled(version.models),
-                            onClick = { selectedVersionId = version.id },
+                            onClick = {
+                                selectedVersionId = version.id
+                                selectedFamilyId = if (version.models.size == 1) {
+                                    version.models.first().id
+                                } else {
+                                    null
+                                }
+                            },
                         )
                     }
                 }
             }
 
-            else -> {
+            selectedFamily == null -> {
                 val backLabel = if (selectedGroup.versions.size > 1) {
                     selectedGroup.displayName
                 } else {
@@ -274,8 +301,8 @@ fun ModelSelectionScreen(
                     )
                     Text(
                         text = tr(
-                            "Нажмите на квантизацию, чтобы открыть или скачать. Зажмите скачанную — для удаления или переобучения.",
-                            "Tap a quantization to open or download. Long-press a downloaded one to delete or retrain.",
+                            "Выберите модель, чтобы открыть список доступных квантизаций.",
+                            "Select a model to view available quantizations.",
                         ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -285,7 +312,7 @@ fun ModelSelectionScreen(
                 SectionHeader(
                     title = tr("Модели", "Models"),
                     countText = if (language == AppLanguage.EN) {
-                        "${selectedVersion.models.size} models"
+                        formatEnglishCount(selectedVersion.models.size, "model", "models")
                     } else {
                         formatRussianCount(selectedVersion.models.size, "модель", "модели", "моделей")
                     },
@@ -293,15 +320,91 @@ fun ModelSelectionScreen(
 
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     selectedVersion.models.forEach { family ->
-                        ModelFamilyCard(
-                            family = family,
-                            fp32SizeBytes = fp32Sizes[family] ?: 0L,
-                            installedMap = installedMap,
-                            onPrecisionClick = { spec, isInstalled ->
+                        val fp32Size = fp32Sizes[family] ?: 0L
+                        val badgeText = if (fp32Size > 0L) {
+                            "${family.paramTag} · ${formatMb(fp32Size)}"
+                        } else {
+                            family.paramTag
+                        }
+                        NavigationGroupCard(
+                            title = family.displayName,
+                            description = tr(family.description, family.descriptionEn),
+                            badgeText = badgeText,
+                            anyInstalled = isAnyInstalled(listOf(family)),
+                            isFeatured = family == ModelFamily.CONVNEXT_V2_LARGE,
+                            onClick = { selectedFamilyId = family.id },
+                        )
+                    }
+                }
+            }
+
+            else -> {
+                val backLabel = when {
+                    selectedVersion.models.size > 1 -> selectedVersion.displayName
+                    selectedGroup.versions.size > 1 -> selectedGroup.displayName
+                    else -> tr("Семейства моделей", "Model families")
+                }
+                BackNavigationRow(
+                    label = backLabel,
+                    onClick = { navigateBack() },
+                )
+
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = selectedFamily.displayName,
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = "${selectedFamily.paramTag} · ${tr(selectedFamily.description, selectedFamily.descriptionEn)}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = tr(
+                            "Нажмите на квантизацию, чтобы открыть или скачать. Кнопка ⋮ — для удаления или переобучения.",
+                            "Tap a quantization to open or download. Use ⋮ to delete or retrain.",
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+
+                val precisions = ModelCatalog.precisionsFor(selectedFamily)
+                SectionHeader(
+                    title = tr("Квантизации", "Quantizations"),
+                    countText = if (language == AppLanguage.EN) {
+                        formatEnglishCount(precisions.size, "option", "options")
+                    } else {
+                        formatRussianCount(precisions.size, "вариант", "варианта", "вариантов")
+                    },
+                )
+
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    precisions.forEach { precision ->
+                        val spec = ModelCatalog.spec(selectedFamily, precision)
+                        val isInstalled = installedMap[spec] == true
+                        val sizeBytes = if (isInstalled) {
+                            ModelStorage.downloadedSizeBytes(context, spec)
+                        } else {
+                            ModelStorage.expectedSizeBytes(spec)
+                        }
+                        val isHighlight = isInstalled &&
+                            precision == Precision.INT8 &&
+                            selectedFamily == ModelFamily.MOBILENET_V3_SMALL
+
+                        QuantizationOptionCard(
+                            spec = spec,
+                            sizeBytes = sizeBytes,
+                            isInstalled = isInstalled,
+                            isHighlight = isHighlight,
+                            onClick = {
                                 if (isInstalled) onOriginalModelSelected(spec) else openDownloadDialog(spec)
                             },
-                            onPrecisionLongClick = { spec, isInstalled ->
-                                if (isInstalled) manageDialogSpec = spec else openDownloadDialog(spec)
+                            onManageClick = if (isInstalled) {
+                                { manageDialogSpec = spec }
+                            } else {
+                                null
                             },
                         )
                     }
@@ -415,6 +518,9 @@ private fun BackNavigationRow(
         }
     }
 }
+
+private fun formatEnglishCount(count: Int, singular: String, plural: String): String =
+    if (count == 1) "$count $singular" else "$count $plural"
 
 private fun formatRussianCount(count: Int, one: String, few: String, many: String): String {
     val mod100 = count % 100
