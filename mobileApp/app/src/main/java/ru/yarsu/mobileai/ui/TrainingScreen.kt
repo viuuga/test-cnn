@@ -14,6 +14,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Button
@@ -21,24 +23,30 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ru.yarsu.mobileai.ml.ModelSpec
+import ru.yarsu.mobileai.ml.ModelStorage
 import ru.yarsu.mobileai.ml.PersonalModel
-import ru.yarsu.mobileai.ui.training.ActiveSelectionCard
+import ru.yarsu.mobileai.ui.training.DatasetPickerDialog
 import ru.yarsu.mobileai.ui.training.EpochsSelector
+import ru.yarsu.mobileai.ui.training.FineTuneModePickerDialog
 import ru.yarsu.mobileai.ui.training.PersonalModelsListSection
-import ru.yarsu.mobileai.ui.training.TrainingModeChoiceDialog
 import ru.yarsu.mobileai.ui.training.TrainingModeSelector
+import ru.yarsu.mobileai.ui.training.TrainingModelPickerDialog
 import ru.yarsu.mobileai.ui.training.TrainingProgressCard
+import ru.yarsu.mobileai.ui.training.TrainingSelectorCard
 import ru.yarsu.mobileai.vm.TrainingViewModel
 
 @Composable
@@ -51,12 +59,21 @@ fun TrainingScreen(
     onUsePersonalModel: (PersonalModel) -> Unit = {},
     onDeletePersonalModel: (PersonalModel) -> Unit = {},
 ) {
+    val context = LocalContext.current
     val state by viewModel.state.collectAsStateWithLifecycle()
+
+    var showDatasetPicker by remember { mutableStateOf(false) }
+    var showModelPicker by remember { mutableStateOf(false) }
+    var showModePicker by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) { viewModel.refresh() }
     LaunchedEffect(state.personalModels) { onPersonalModelsChanged() }
     LaunchedEffect(currentModel, currentPersonalModel) {
-        viewModel.openTrainingMode(currentModel, currentPersonalModel)
+        viewModel.syncInitialSelection(currentModel, currentPersonalModel)
+    }
+
+    val isSelectedBaseDownloaded = remember(state.selectedModel, state.selectedPersonalModel, showModelPicker) {
+        state.selectedPersonalModel != null || ModelStorage.isDownloaded(context, state.selectedModel)
     }
 
     val hasProgress = state.training ||
@@ -84,20 +101,44 @@ fun TrainingScreen(
             )
         }
 
-        OutlinedButton(
-            onClick = { viewModel.openTrainingMode(currentModel, currentPersonalModel) },
-            shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Icon(Icons.Filled.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            Text("Выбрать датасет, модель и режим дообучения")
-        }
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            val dataset = state.selectedDataset
+            TrainingSelectorCard(
+                title = "1. Датасет",
+                value = dataset?.name ?: "Не выбран",
+                subtitle = if (dataset != null) {
+                    "${dataset.exampleCount} фото · ${dataset.labelsRu.size} классов"
+                } else {
+                    "Нажмите, чтобы выбрать датасет"
+                },
+                icon = Icons.Filled.PhotoLibrary,
+                isWarning = dataset == null || dataset.exampleCount == 0,
+                enabled = !state.training,
+                onClick = { showDatasetPicker = true },
+            )
 
-        if (state.selectedDataset != null || state.activePersonalModel != null) {
-            ActiveSelectionCard(
-                dataset = state.selectedDataset,
-                activeModel = state.activePersonalModel,
+            val personal = state.selectedPersonalModel
+            TrainingSelectorCard(
+                title = "2. Модель",
+                value = personal?.displayName ?: state.selectedModel.displayName,
+                subtitle = when {
+                    personal != null -> "Личная модель · ${personal.sourceModel.displayName}"
+                    isSelectedBaseDownloaded -> "Скачана на устройство"
+                    else -> "Не скачана — нажмите, чтобы скачать или выбрать другую"
+                },
+                icon = Icons.Filled.Memory,
+                isWarning = !isSelectedBaseDownloaded,
+                enabled = !state.training,
+                onClick = { showModelPicker = true },
+            )
+
+            TrainingSelectorCard(
+                title = "3. Режим создания модели",
+                value = state.fineTuneMode.titleRu,
+                subtitle = "Нажмите, чтобы изменить режим",
+                icon = Icons.Filled.Tune,
+                enabled = !state.training,
+                onClick = { showModePicker = true },
             )
         }
 
@@ -119,13 +160,14 @@ fun TrainingScreen(
 
         TrainingModeSelector(
             selectedMode = state.trainingMode,
-            activeModel = state.activePersonalModel,
+            activeModel = state.activePersonalModel ?: state.selectedPersonalModel,
             enabled = !state.training,
             onSelectMode = viewModel::setTrainingMode,
         )
 
         EpochsSelector(
             epochs = state.epochs,
+            maxEpochs = TrainingViewModel.MAX_EPOCHS,
             enabled = !state.training,
             onSelectEpochs = viewModel::setEpochs,
         )
@@ -136,7 +178,7 @@ fun TrainingScreen(
                 onPersonalModelsChanged()
             },
             enabled = !state.training &&
-                state.activePersonalModel != null &&
+                isSelectedBaseDownloaded &&
                 (state.selectedDataset?.exampleCount ?: 0) > 0,
             shape = CircleShape,
             colors = ButtonDefaults.buttonColors(
@@ -197,15 +239,31 @@ fun TrainingScreen(
         }
     }
 
-    if (state.awaitingChoice) {
-        TrainingModeChoiceDialog(
-            state = state,
-            onClose = viewModel::closeChoice,
-            onSelectModel = viewModel::setSelectedModel,
-            onSelectPersonalModel = viewModel::selectPersonalModel,
-            onSelectDataset = viewModel::setDataset,
-            onNameChange = viewModel::setNewModelName,
-            onChooseMode = { mode -> viewModel.chooseFineTuneMode(mode, onPersonalModelsChanged) },
+    if (showDatasetPicker) {
+        DatasetPickerDialog(
+            datasets = state.datasets,
+            selectedDataset = state.selectedDataset,
+            onSelect = viewModel::setDataset,
+            onDismiss = { showDatasetPicker = false },
+        )
+    }
+
+    if (showModelPicker) {
+        TrainingModelPickerDialog(
+            selectedModel = state.selectedModel,
+            selectedPersonalModel = state.selectedPersonalModel,
+            personalModels = state.personalModels,
+            onSelectBaseModel = viewModel::setSelectedModel,
+            onSelectPersonalModel = { model -> viewModel.selectPersonalModel(model) },
+            onDismiss = { showModelPicker = false },
+        )
+    }
+
+    if (showModePicker) {
+        FineTuneModePickerDialog(
+            selectedMode = state.fineTuneMode,
+            onSelect = viewModel::setFineTuneMode,
+            onDismiss = { showModePicker = false },
         )
     }
 }

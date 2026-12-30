@@ -52,7 +52,7 @@ class TrainingViewModel(application: Application) : AndroidViewModel(application
     private val datasetRepository = DatasetRepository(application)
     private val personalModelRepository = PersonalModelRepository(application)
     private val _state = MutableStateFlow(
-        TrainingUiState(availableModels = ModelCatalog.allSpecs().filter { it.family.supportsOnDeviceTraining })
+        TrainingUiState(availableModels = ModelCatalog.allSpecs())
     )
     val state: StateFlow<TrainingUiState> = _state.asStateFlow()
 
@@ -65,6 +65,17 @@ class TrainingViewModel(application: Application) : AndroidViewModel(application
                 personalModels = personalModelRepository.list(),
             )
         }
+    }
+
+    fun syncInitialSelection(currentModel: ModelSpec?, currentPersonalModel: PersonalModel?) {
+        _state.update {
+            it.copy(
+                currentPersonalModel = currentPersonalModel,
+                selectedModel = currentModel ?: it.selectedModel,
+                selectedPersonalModel = currentPersonalModel,
+            )
+        }
+        refresh()
     }
 
     fun openTrainingMode(currentModel: ModelSpec?, currentPersonalModel: PersonalModel?) {
@@ -81,12 +92,18 @@ class TrainingViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun closeChoice() { _state.update { it.copy(awaitingChoice = false) } }
-    fun setSelectedModel(spec: ModelSpec) { _state.update { it.copy(selectedModel = spec, selectedPersonalModel = null) } }
-    fun selectPersonalModel(model: PersonalModel?) { _state.update { it.copy(selectedPersonalModel = model) } }
-    fun setDataset(dataset: Dataset) { _state.update { it.copy(selectedDataset = dataset) } }
+    fun setSelectedModel(spec: ModelSpec) {
+        _state.update { it.copy(selectedModel = spec, selectedPersonalModel = null, activePersonalModel = null, error = null) }
+    }
+    fun selectPersonalModel(model: PersonalModel?) {
+        _state.update { it.copy(selectedPersonalModel = model, activePersonalModel = null, error = null) }
+    }
+    fun setDataset(dataset: Dataset) { _state.update { it.copy(selectedDataset = dataset, error = null) } }
     fun setNewModelName(name: String) { _state.update { it.copy(newModelName = name) } }
-    fun setFineTuneMode(mode: PersonalFineTuneMode) { _state.update { it.copy(fineTuneMode = mode) } }
-    fun setEpochs(value: Int) { _state.update { it.copy(epochs = value.coerceIn(1, 10)) } }
+    fun setFineTuneMode(mode: PersonalFineTuneMode) {
+        _state.update { it.copy(fineTuneMode = mode, activePersonalModel = null, error = null) }
+    }
+    fun setEpochs(value: Int) { _state.update { it.copy(epochs = value.coerceIn(1, MAX_EPOCHS)) } }
     fun clearMessages() { _state.update { it.copy(message = null, error = null) } }
 
     /** Выбор датасета + модели + имя новой модели; затем создаётся отдельная PersonalModel. */
@@ -151,18 +168,51 @@ class TrainingViewModel(application: Application) : AndroidViewModel(application
     /** Онлайн-дообучение сразу + сохранение отдельной модели. */
     fun train() {
         if (_state.value.training) return
-        val personalModel = _state.value.activePersonalModel ?: run {
-            _state.update { it.copy(error = "Сначала выберите датасет, модель и режим дообучения", awaitingChoice = true) }
-            return
-        }
-        val dataset = _state.value.selectedDataset ?: run {
-            _state.update { it.copy(error = "Выберите датасет") }
+        val current = _state.value
+        val dataset = current.selectedDataset
+        if (dataset == null || dataset.exampleCount == 0) {
+            _state.update { it.copy(error = "Выберите датасет с фото и русскими классами") }
             return
         }
 
         _state.update { it.copy(training = true, progress = "Подготовка…", message = null, error = null) }
 
         viewModelScope.launch {
+            val personalModel = try {
+                val existing = current.activePersonalModel
+                if (existing != null) {
+                    existing
+                } else {
+                    val mode = current.fineTuneMode
+                    val selectedPersonal = current.selectedPersonalModel
+                    if (mode == PersonalFineTuneMode.FINE_TUNE_THIS_MODEL && selectedPersonal != null) {
+                        selectedPersonal
+                    } else {
+                        val copyFrom = if (mode == PersonalFineTuneMode.MAKE_COPY_AND_FINE_TUNE) selectedPersonal else null
+                        val sourceSpec = copyFrom?.sourceModel ?: current.selectedModel
+                        val sourceAsset = copyFrom?.sourceModelAsset ?: sourceSpec.assetName
+                        val trainingAsset = copyFrom?.trainingModelFile?.absolutePath
+                            ?: personalModelRepository.trainingModelAssetFor(sourceSpec.family)
+                        val name = current.newModelName.trim().ifEmpty { sourceSpec.displayName + " (дообученная)" }
+                        withContext(Dispatchers.IO) {
+                            personalModelRepository.create(
+                                displayName = name,
+                                sourceSpec = sourceSpec,
+                                sourceModelAsset = sourceAsset,
+                                trainingModelAsset = trainingAsset,
+                                fineTuneMode = mode,
+                                copyFrom = copyFrom,
+                            )
+                        }
+                    }
+                }
+            } catch (error: Exception) {
+                _state.update { it.copy(training = false, progress = "", error = error.message ?: error.javaClass.simpleName) }
+                return@launch
+            }
+
+            _state.update { it.copy(activePersonalModel = personalModel) }
+
             // Режим: чистая модель с нуля vs дообучение существующей с сохранением прошлых классов.
             val trainingMode = _state.value.trainingMode
             val fineTune = trainingMode == PersonalTrainingMode.FINE_TUNE_EXISTING
@@ -296,6 +346,7 @@ class TrainingViewModel(application: Application) : AndroidViewModel(application
     private fun formatLoss(value: Float): String = if (value.isFinite()) String.format("%.4f", value) else "—"
 
     companion object {
+        const val MAX_EPOCHS = 50
         private const val MAX_REPLAY_PER_CLASS = 8
         private const val MAX_REPLAY_TOTAL = 128
     }

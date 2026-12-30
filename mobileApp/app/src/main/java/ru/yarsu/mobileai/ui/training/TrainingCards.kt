@@ -14,24 +14,31 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import ru.yarsu.mobileai.ml.Dataset
 import ru.yarsu.mobileai.ml.OnDeviceTrainer
 import ru.yarsu.mobileai.ml.PersonalModel
@@ -41,6 +48,89 @@ import ru.yarsu.mobileai.ui.theme.MonoMediumStyle
 import ru.yarsu.mobileai.ui.theme.MonoSmallStyle
 import ru.yarsu.mobileai.vm.TrainingUiState
 import java.util.Locale
+
+@Composable
+internal fun TrainingSelectorCard(
+    title: String,
+    value: String,
+    subtitle: String,
+    icon: ImageVector,
+    isWarning: Boolean = false,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
+    val containerColor = if (isWarning) {
+        MaterialTheme.colorScheme.error.copy(alpha = 0.08f)
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerLowest
+    }
+    val borderColor = if (isWarning) {
+        MaterialTheme.colorScheme.error.copy(alpha = 0.45f)
+    } else {
+        MaterialTheme.colorScheme.outlineVariant
+    }
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(enabled = enabled, onClick = onClick),
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(containerColor = containerColor),
+        border = BorderStroke(1.dp, borderColor),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Surface(
+                shape = CircleShape,
+                color = if (isWarning) {
+                    MaterialTheme.colorScheme.error.copy(alpha = 0.14f)
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainerHigh
+                },
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = if (isWarning) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.secondary,
+                    modifier = Modifier
+                        .padding(10.dp)
+                        .size(20.dp),
+                )
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    text = value,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = subtitle,
+                    style = MonoSmallStyle,
+                    color = if (isWarning) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = "Выбрать",
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
 
 @Composable
 internal fun ActiveSelectionCard(
@@ -168,6 +258,7 @@ internal fun TrainingModeSelector(
 @Composable
 internal fun EpochsSelector(
     epochs: Int,
+    maxEpochs: Int = 50,
     enabled: Boolean,
     onSelectEpochs: (Int) -> Unit,
 ) {
@@ -178,7 +269,7 @@ internal fun EpochsSelector(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "Количество эпох (1–10)",
+                text = "Количество эпох (1–$maxEpochs)",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -188,11 +279,42 @@ internal fun EpochsSelector(
                 color = MaterialTheme.colorScheme.secondary,
             )
         }
+
         Row(
             modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            listOf(2, 4, 6, 8, 10).forEach { count ->
+            FilledTonalIconButton(
+                onClick = { onSelectEpochs((epochs - 1).coerceAtLeast(1)) },
+                enabled = enabled && epochs > 1,
+                modifier = Modifier.size(36.dp),
+            ) {
+                Icon(Icons.Filled.Remove, contentDescription = "Уменьшить", modifier = Modifier.size(18.dp))
+            }
+
+            Slider(
+                value = epochs.toFloat(),
+                onValueChange = { onSelectEpochs(it.roundToInt().coerceIn(1, maxEpochs)) },
+                valueRange = 1f..maxEpochs.toFloat(),
+                enabled = enabled,
+                modifier = Modifier.weight(1f),
+            )
+
+            FilledTonalIconButton(
+                onClick = { onSelectEpochs((epochs + 1).coerceAtMost(maxEpochs)) },
+                enabled = enabled && epochs < maxEpochs,
+                modifier = Modifier.size(36.dp),
+            ) {
+                Icon(Icons.Filled.Add, contentDescription = "Увеличить", modifier = Modifier.size(18.dp))
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            listOf(1, 3, 5, 10, 20, 30, 50).forEach { count ->
                 val selected = epochs == count
                 Surface(
                     modifier = Modifier
@@ -206,7 +328,7 @@ internal fun EpochsSelector(
                     },
                 ) {
                     Box(
-                        modifier = Modifier.padding(vertical = 10.dp),
+                        modifier = Modifier.padding(vertical = 8.dp),
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
