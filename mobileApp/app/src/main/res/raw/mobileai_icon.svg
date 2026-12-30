@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" role="img" aria-labelledby="title desc">
+  <title id="title">MobileAI: ИИ-классификация фото в реальном времени</title>
+  <desc id="desc">Видоискатель камеры с искрой ИИ внутри и лаймовым акцентом распознавания.</desc>
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1E3A8A"/>
+      <stop offset=".55" stop-color="#0F2557"/>
+      <stop offset="1" stop-color="#0A1633"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="52" cy="56" r="36" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#38BDF8" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="spark" x1="38" y1="44" x2="62" y2="72" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#A5F3FC"/>
+      <stop offset="1" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Фон: глубокий синий градиент + мягкое свечение -->
+  <rect width="108" height="108" rx="24" fill="url(#bg)"/>
+  <circle cx="52" cy="56" r="36" fill="url(#glow)"/>
+
+  <!-- Видоискатель: живой кадр камеры -->
+  <g fill="none" stroke="#E0F2FE" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 46v-8a6 6 0 0 1 6-6h8"/>
+    <path d="M62 32h8a6 6 0 0 1 6 6v8"/>
+    <path d="M76 62v8a6 6 0 0 1-6 6h-8"/>
+    <path d="M46 76h-8a6 6 0 0 1-6-6v-8"/>
+  </g>
+
+  <!-- ИИ-искра: магия распознавания -->
+  <path d="M50 43Q50 58 65 58Q50 58 50 73Q50 58 35 58Q50 58 50 43Z" fill="url(#spark)"/>
+  <!-- Лаймовый акцент: «классифицировано!» -->
+  <path d="M65 37Q65 43 71 43Q65 43 65 49Q65 43 59 43Q65 43 65 37Z" fill="#A3E635"/>
+</svg>

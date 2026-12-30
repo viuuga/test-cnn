@@ -1,0 +1,24 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# === ML pipelines: окружение, датасеты и кэши (сами .py-скрипты остаются в Git) ===
+cnnModels/pipelines/.venv/
+cnnModels/pipelines/data/
+cnnModels/pipelines/out/
+cnnModels/pipelines/__pycache__/
+
+# === Веса моделей TFLite (файлы >100 МБ не проходят на GitHub без LFS; удалить при необходимости) ===
+cnnModels/models/*.tflite

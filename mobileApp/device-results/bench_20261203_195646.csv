@@ -1,0 +1,29 @@
+timestamp,device,android_sdk,android_release,soc,model,variant,accelerator,threads,asset,size_bytes,load_ms,warmups,runs,p50_ms,p95_ms,mean_ms,min_ms,max_ms,std_ms,fps,battery_temp_c,error
+2026-12-03 19:56:46,OnePlus PJF110,36,16,SM7675,MobileNetV3-Small,FP32,CPU,1,models/mobilenet_v3_small_fp32.tflite,10215948,18.8796,5,30,3.0360,3.4544,3.0926,2.9318,4.1207,0.2194,323.3555,28.1000,
+2026-12-03 19:56:46,OnePlus PJF110,36,16,SM7675,MobileNetV3-Small,FP32,CPU,2,models/mobilenet_v3_small_fp32.tflite,10215948,24.5076,5,30,2.3190,3.3725,2.5511,2.0684,4.2187,0.5529,391.9898,28.1000,
+2026-12-03 19:56:46,OnePlus PJF110,36,16,SM7675,MobileNetV3-Small,FP32,CPU,4,models/mobilenet_v3_small_fp32.tflite,10215948,16.5466,5,30,1.5357,2.8807,1.7138,1.4776,2.8994,0.4080,583.5092,28.1000,
+2026-12-03 19:56:46,OnePlus PJF110,36,16,SM7675,MobileNetV3-Small,FP32,GPU,0,models/mobilenet_v3_small_fp32.tflite,0,138.7930,5,30,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,28.1000,Failed to compile model
+2026-12-03 19:56:46,OnePlus PJF110,36,16,SM7675,MobileNetV3-Small,FP16,CPU,4,models/mobilenet_v3_small_fp16.tflite,5176288,44.5898,5,30,1.8613,2.7154,2.0524,1.4838,3.2936,0.5236,487.2231,28.1000,
+2026-12-03 19:56:46,OnePlus PJF110,36,16,SM7675,MobileNetV3-Small,FP16,GPU,0,models/mobilenet_v3_small_fp16.tflite,0,11.1837,5,30,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,28.1000,Failed to compile model
+2026-12-03 19:56:46,OnePlus PJF110,36,16,SM7675,MobileNetV3-Small,INT8,CPU,1,models/mobilenet_v3_small_int8.tflite,0,23.5304,5,30,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,28.1000,"ERROR: [./third_party/odml/litert/litert/cc/litert_compiled_model.h:2267]
+└ ERROR: [./third_party/odml/litert/litert/cc/litert_compiled_model.h:2231]
+└ ERROR: [./third_party/odml/litert/litert/cc/litert_compiled_model.h:578]"
+2026-12-03 19:56:46,OnePlus PJF110,36,16,SM7675,MobileNetV3-Small,INT8,CPU,2,models/mobilenet_v3_small_int8.tflite,0,23.3083,5,30,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,28.1000,"ERROR: [./third_party/odml/litert/litert/cc/litert_compiled_model.h:2267]
+└ ERROR: [./third_party/odml/litert/litert/cc/litert_compiled_model.h:2231]
+└ ERROR: [./third_party/odml/litert/litert/cc/litert_compiled_model.h:578]"
+2026-12-03 19:56:46,OnePlus PJF110,36,16,SM7675,MobileNetV3-Small,INT8,CPU,4,models/mobilenet_v3_small_int8.tflite,0,18.7689,5,30,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,28.1000,"ERROR: [./third_party/odml/litert/litert/cc/litert_compiled_model.h:2267]
+└ ERROR: [./third_party/odml/litert/litert/cc/litert_compiled_model.h:2231]
+└ ERROR: [./third_party/odml/litert/litert/cc/litert_compiled_model.h:578]"
+2026-12-03 19:56:46,OnePlus PJF110,36,16,SM7675,MobileNetV3-Small,INT8,GPU,0,models/mobilenet_v3_small_int8.tflite,0,17.6860,5,30,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,28.1000,Failed to compile model
+2026-12-03 19:56:46,OnePlus PJF110,36,16,SM7675,MobileNetV3-Small,INT8-DRQ,CPU,4,models/mobilenet_v3_small_drq.tflite,2775960,50.0781,5,30,1.7189,3.8652,2.0733,1.5451,3.9129,0.6887,482.3216,28.1000,
+2026-12-03 19:56:46,OnePlus PJF110,36,16,SM7675,MobileNetV2,FP32,CPU,1,models/mobilenet_v2_fp32.tflite,14013408,51.4945,5,30,10.3084,10.4683,10.3167,10.1191,10.4722,0.0797,96.9301,28.1000,
+2026-12-03 19:56:46,OnePlus PJF110,36,16,SM7675,MobileNetV2,FP32,CPU,2,models/mobilenet_v2_fp32.tflite,14013408,9.1483,5,30,6.9754,7.8317,7.0411,6.8316,7.9376,0.2612,142.0242,28.1000,
+2026-12-03 19:56:46,OnePlus PJF110,36,16,SM7675,MobileNetV2,FP32,CPU,4,models/mobilenet_v2_fp32.tflite,14013408,23.9963,5,30,4.4220,4.7236,4.4539,4.3867,4.9242,0.1055,224.5222,28.1000,
+2026-12-03 19:56:46,OnePlus PJF110,36,16,SM7675,MobileNetV2,FP32,GPU,0,models/mobilenet_v2_fp32.tflite,14013408,479.5555,5,30,3.1761,3.7511,3.1080,2.4122,3.8698,0.4084,321.7505,28.1000,
+2026-12-03 19:56:46,OnePlus PJF110,36,16,SM7675,MobileNetV2,FP16,CPU,4,models/mobilenet_v2_fp16.tflite,7074392,36.7581,5,30,4.4288,4.7758,4.4616,4.3586,4.7880,0.0973,224.1338,28.1000,
+2026-12-03 19:56:46,OnePlus PJF110,36,16,SM7675,MobileNetV2,FP16,GPU,0,models/mobilenet_v2_fp16.tflite,7074392,78.8559,5,30,3.3407,4.5518,3.4628,2.6897,7.3756,0.8140,288.7852,28.1000,
+2026-12-03 19:56:46,OnePlus PJF110,36,16,SM7675,MobileNetV2,INT8,CPU,1,models/mobilenet_v2_int8.tflite,4033280,45.3564,5,30,4.3309,4.5338,4.3554,4.2609,4.8478,0.1124,229.5983,28.1000,
+2026-12-03 19:56:46,OnePlus PJF110,36,16,SM7675,MobileNetV2,INT8,CPU,2,models/mobilenet_v2_int8.tflite,4033280,17.1619,5,30,2.8956,3.2091,2.9325,2.8455,3.5903,0.1385,341.0027,28.1000,
+2026-12-03 19:56:46,OnePlus PJF110,36,16,SM7675,MobileNetV2,INT8,CPU,4,models/mobilenet_v2_int8.tflite,4033280,17.0722,5,30,1.8469,2.5137,1.9306,1.7867,2.5161,0.2097,517.9823,28.1000,
+2026-12-03 19:56:46,OnePlus PJF110,36,16,SM7675,MobileNetV2,INT8,GPU,0,models/mobilenet_v2_int8.tflite,4033280,441.0380,5,30,3.4733,4.1576,3.4943,2.8374,4.3115,0.4106,286.1817,28.1000,
+2026-12-03 19:56:46,OnePlus PJF110,36,16,SM7675,MobileNetV2,INT8-DRQ,CPU,4,models/mobilenet_v2_drq.tflite,3827520,47.7045,5,30,6.3199,6.9670,6.3894,6.0056,7.4593,0.3170,156.5100,28.1000,

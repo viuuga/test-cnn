@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Source SVG: res/raw/mobileai_icon.svg. Simplified flat Android-vector version. -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#E0F2FE"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M32,46v-8a6,6 0,0 1,6 -6h8" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#E0F2FE"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M62,32h8a6,6 0,0 1,6 6v8" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#E0F2FE"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M76,62v8a6,6 0,0 1,-6 6h-8" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#E0F2FE"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M46,76h-8a6,6 0,0 1,-6 -6v-8" />
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M50,43Q50,58 65,58Q50,58 50,73Q50,58 35,58Q50,58 50,43Z" />
+    <path android:fillColor="#A3E635" android:pathData="M65,37Q65,43 71,43Q65,43 65,49Q65,43 59,43Q65,43 65,37Z" />
+</vector>
