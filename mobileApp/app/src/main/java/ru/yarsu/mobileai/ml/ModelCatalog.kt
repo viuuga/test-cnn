@@ -118,9 +118,106 @@ data class ModelSpec(
         get() = "${family.displayName} ${precision.displayName}"
 }
 
+/** Версия внутри семейства моделей (например, MobileNetV2, V3, V4). */
+data class ModelVersionGroup(
+    val id: String,
+    val displayName: String,
+    val description: String,
+    val models: List<ModelFamily>,
+)
+
+/** Семейство моделей верхнего уровня для навигации в каталоге. */
+data class ModelArchitectureGroup(
+    val id: String,
+    val displayName: String,
+    val description: String,
+    val versions: List<ModelVersionGroup>,
+) {
+    val allModels: List<ModelFamily>
+        get() = versions.flatMap { it.models }
+}
+
 object ModelCatalog {
     val families: List<ModelFamily> = ModelFamily.entries
     val precisions: List<Precision> = Precision.entries
+
+    val architectureGroups: List<ModelArchitectureGroup> = listOf(
+        ModelArchitectureGroup(
+            id = "mobilenet",
+            displayName = "MobileNet",
+            description = "Лёгкие мобильные CNN от Google: V2, V3 и V4",
+            versions = listOf(
+                ModelVersionGroup(
+                    id = "mobilenet_v2",
+                    displayName = "MobileNetV2",
+                    description = "Классический бейзлайн, ImageNet-1k, 224×224",
+                    models = listOf(ModelFamily.MOBILENET_V2),
+                ),
+                ModelVersionGroup(
+                    id = "mobilenet_v3",
+                    displayName = "MobileNetV3",
+                    description = "Small (2.5M) и Large (5.4M), ImageNet-1k, 224×224",
+                    models = listOf(
+                        ModelFamily.MOBILENET_V3_SMALL,
+                        ModelFamily.MOBILENET_V3_LARGE,
+                    ),
+                ),
+                ModelVersionGroup(
+                    id = "mobilenet_v4",
+                    displayName = "MobileNetV4",
+                    description = "Google (2024), UIB: Small (3.8M) и Medium (9.7M)",
+                    models = listOf(
+                        ModelFamily.MOBILENET_V4_SMALL,
+                        ModelFamily.MOBILENET_V4_MEDIUM,
+                    ),
+                ),
+            ),
+        ),
+        ModelArchitectureGroup(
+            id = "starnet",
+            displayName = "StarNet",
+            description = "Microsoft (CVPR 2024), Star Operation: S1–S4",
+            versions = listOf(
+                ModelVersionGroup(
+                    id = "starnet_s",
+                    displayName = "StarNet",
+                    description = "Варианты S1, S2, S3 и S4, ImageNet-1k, 224×224",
+                    models = listOf(
+                        ModelFamily.STARNET_S1,
+                        ModelFamily.STARNET_S2,
+                        ModelFamily.STARNET_S3,
+                        ModelFamily.STARNET_S4,
+                    ),
+                ),
+            ),
+        ),
+        ModelArchitectureGroup(
+            id = "resnet",
+            displayName = "ResNet",
+            description = "Глубокая остаточная сеть ResNet50V2 (25.6M)",
+            versions = listOf(
+                ModelVersionGroup(
+                    id = "resnet_v2",
+                    displayName = "ResNet50V2",
+                    description = "ResNet-50 V2, ImageNet-1k, 224×224",
+                    models = listOf(ModelFamily.RESNET50_V2),
+                ),
+            ),
+        ),
+        ModelArchitectureGroup(
+            id = "convnext",
+            displayName = "ConvNeXt",
+            description = "Сверхтяжёлая современная CNN ConvNeXt V2-Large (198M)",
+            versions = listOf(
+                ModelVersionGroup(
+                    id = "convnext_v2",
+                    displayName = "ConvNeXt V2",
+                    description = "ConvNeXt V2-Large, ImageNet-1k, 224×224",
+                    models = listOf(ModelFamily.CONVNEXT_V2_LARGE),
+                ),
+            ),
+        ),
+    )
 
     fun spec(family: ModelFamily, precision: Precision): ModelSpec = ModelSpec(family, precision)
 
