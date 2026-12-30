@@ -6,8 +6,6 @@
 
 ---
 
-## English
-
 **test-cnn** is an Android application designed to simplify testing, benchmarking, and comparing convolutional neural networks (CNNs) directly on mobile devices using **LiteRT (TensorFlow Lite)**.
 
 ### Key Technical Features
@@ -28,12 +26,8 @@
   - Local on-device Transfer Learning (`OnDeviceTrainer`) with configurable epochs (`1–50`), live loss tracking, and saving trained models as separate personal models.
 - **Automated Benchmarking:**
   - Run multi-configuration benchmarks across selected models, quantizations, accelerators, and CPU thread counts, with **CSV export** for analysis.
-- **Interface & Settings:**
-  - English and Russian UI localization, System / Light / Dark theme modes, custom repository URL configuration, and local model storage overview.
-
+  
 ---
-
-## Русский
 
 **test-cnn** — Android-приложение для упрощения тестирования, бенчмаркинга и сравнения свёрточных нейронных сетей (CNN) непосредственно на мобильных устройствах с использованием **LiteRT (TensorFlow Lite)**.
 
@@ -55,5 +49,3 @@
   - Локальный Transfer Learning (`OnDeviceTrainer`) с гибким выбором эпох (`1–50`), отслеживанием функции потерь (`Loss`) и сохранением дообученной модели отдельно от базовой.
 - **Автоматический бенчмарк:**
   - Пакетное тестирование по выбранным моделям, квантизациям, ускорителям и потокам CPU с **экспортом результатов в CSV**.
-- **Интерфейс и настройки:**
-  - Переключение языка (**English / Русский**), поддержка системной, светлой и тёмной темы, настройка URL репозитория моделей и статистика локального хранилища.
